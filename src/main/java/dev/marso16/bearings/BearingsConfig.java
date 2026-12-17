@@ -26,6 +26,9 @@ public final class BearingsConfig {
 	/** Show the matching coordinates in the other dimension (Overworld <-> Nether). */
 	public boolean showPortalCoords = true;
 
+	/** Whether the one-time "how to use" chat tip has been shown. */
+	public boolean welcomeShown = false;
+
 	public static BearingsConfig load() {
 		if (Files.exists(FILE)) {
 			try (Reader reader = Files.newBufferedReader(FILE)) {

@@ -3,11 +3,12 @@
 	"id": "bearings-hud",
 	"version": "${version}",
 	"name": "Bearings HUD",
-	"description": "A lightweight on-screen HUD showing your coordinates, facing direction and biome.",
+	"description": "A lightweight navigation HUD: your coordinates, the matching Nether/Overworld coordinates for linking portals, the direction you're facing and your current biome.\n\nPress H to show/hide (rebind in Controls). Type /bearings help in chat for all commands.\nSettings: config/bearings-hud.json",
 	"authors": [
 		"marso16"
 	],
 	"contact": {
+		"homepage": "https://github.com/marso16/bearings-hud#readme",
 		"sources": "https://github.com/marso16/bearings-hud",
 		"issues": "https://github.com/marso16/bearings-hud/issues"
 	},
@@ -24,5 +25,12 @@
 		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {
+				"modmenu.github_releases": "https://github.com/marso16/bearings-hud/releases"
+			}
+		}
 	}
 }
