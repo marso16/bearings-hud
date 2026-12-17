@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "bearings-hud",
+	"version": "${version}",
+	"name": "Bearings HUD",
+	"description": "A lightweight on-screen HUD showing your coordinates, facing direction and biome.",
+	"authors": [
+		"marso16"
+	],
+	"contact": {
+		"sources": "https://github.com/marso16/bearings-hud",
+		"issues": "https://github.com/marso16/bearings-hud/issues"
+	},
+	"license": "GPL-3.0-only",
+	"icon": "assets/bearings-hud/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.marso16.bearings.BearingsHud"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
