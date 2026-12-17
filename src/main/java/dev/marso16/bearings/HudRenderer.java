@@ -16,15 +16,20 @@ final class HudRenderer implements HudElement {
 	private static final int TEXT_COLOR = 0xFFFFFFFF;       // ARGB: opaque white
 	private static final int BACKGROUND_COLOR = 0x90000000; // ARGB: translucent black
 
+	private final BearingsConfig config;
 	private final HudInfo info;
 
-	HudRenderer(HudInfo info) {
+	HudRenderer(BearingsConfig config, HudInfo info) {
+		this.config = config;
 		this.info = info;
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		Minecraft mc = BearingsHud.mc();
+		if (!config.visible) {
+			return;
+		}
+		Minecraft mc = Minecraft.getInstance();
 		List<Component> lines = info.lines();
 
 		// Nothing to show, or the F3 debug screen is open (it already shows this info).

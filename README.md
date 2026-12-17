@@ -4,10 +4,20 @@ A lightweight client-side Fabric mod that shows where you are and which way you'
 
 ![Minecraft 26.4](https://img.shields.io/badge/Minecraft-26.4-green) ![Fabric](https://img.shields.io/badge/loader-Fabric-blue)
 
-## Features (v1.0.0)
+## Features
 - **XYZ coordinates** of the block you're standing on
+- **Nether ↔ Overworld coordinates**: in the Overworld shows where you'd be in the Nether (÷8), and vice versa (×8), for linking portals
 - **Facing direction** with axis, e.g. `North (-Z)`
 - **Biome name**, translated to your game language
+- **Toggle key**: press `H` to show/hide (rebind under Options → Controls → Key Binds → Bearings HUD). Remembered across restarts.
+
+## Config
+Settings are stored in `config/bearings-hud.json` in your game folder:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `visible` | `true` | HUD shown or hidden (same as the toggle key) |
+| `showPortalCoords` | `true` | Show the Nether ↔ Overworld line |
 
 The HUD sits in the top-left corner and hides itself while the F3 debug screen or F1 (hidden GUI) is active.
 It's client-side only, so it works in singleplayer and on any server.
