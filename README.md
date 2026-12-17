@@ -1,15 +1,53 @@
 # Bearings HUD
 
-A lightweight client-side Fabric mod that shows where you are and which way you're facing.
+<img src="src/main/resources/assets/bearings-hud/icon.png" width="96" align="right" alt="Bearings HUD icon">
+
+A lightweight client-side Fabric navigation HUD: where you are, which way you're facing, how to get back,
+and extra info that appears only when it's useful.
 
 ![Minecraft 26.4](https://img.shields.io/badge/Minecraft-26.4-green) ![Fabric](https://img.shields.io/badge/loader-Fabric-blue)
 
 ## Features
+
+**Always on** (each can be turned off)
 - **XYZ coordinates** of the block you're standing on
 - **Nether ↔ Overworld coordinates**: in the Overworld shows where you'd be in the Nether (÷8), and vice versa (×8), for linking portals
 - **Facing direction** with axis, e.g. `North (-Z)`
 - **Biome name**, translated to your game language
-- **Toggle key**: press `H` to show/hide (rebind under Options → Controls → Key Binds → Bearings HUD). Remembered across restarts.
+
+**Context lines**: appear only when relevant
+| When | Shows |
+|---|---|
+| Flying with an elytra | Speed, altitude above ground, and a red **⚠ PULL UP!** when the ground is less than ~2.5 s away |
+| Riding a horse, boat, pig… | Speed in blocks/second |
+| Standing where hostile mobs can spawn (Overworld, light 0) | ⚠ warning |
+| Underground | Which ores are most common at your Y level (Ancient Debris level in the Nether) |
+| Night or thunderstorm (Overworld) | "You can sleep now" |
+
+**Navigation ("bearings")**
+- Save spots with `/bearings mark home` and point to them with `/bearings goto home`
+- The HUD shows an **arrow** relative to where you're looking, the **distance**, the **height difference** and an **ETA** at your current speed
+- Overworld targets work from the Nether too (coordinates converted, shown "via Nether"), and vice versa
+- Your **death point** is saved automatically and the HUD points you back to it
+- Arriving within 3 blocks clears the target
+- Spots are saved per world / server
+
+**Share location**: `/bearings share` (or a key you bind) copies `123 64 -456 (Overworld)` to your clipboard, with a click to put it in chat.
+
+**Settings screen**: `/bearings config`, a key you bind, or the gear button in Mod Menu: corner, size, text color, background opacity, and every line on/off.
+
+The HUD hides itself while the F3 debug screen or F1 (hidden GUI) is active.
+It's client-side only, so it works in singleplayer and on any server.
+Lines are rebuilt once per game tick, not per frame, so there's no noticeable FPS impact.
+
+## Controls
+| Key | Default | Action |
+|---|---|---|
+| Toggle HUD | `H` | Show/hide the HUD |
+| Open settings | unbound | Open the settings screen |
+| Copy location to share | unbound | Same as `/bearings share` |
+
+Rebind under Options → Controls → Key Binds → Bearings HUD.
 
 ## Commands
 Client-side, so they work on any server. Type `/bearings help` in chat for an in-game guide (commands are clickable).
@@ -17,30 +55,50 @@ Client-side, so they work on any server. Type `/bearings help` in chat for an in
 | Command | What it does |
 |---|---|
 | `/bearings` or `/bearings help` | Show the in-game guide |
-| `/bearings toggle` | Show/hide the HUD (same as the toggle key) |
-| `/bearings portal` | Show whether the Nether ↔ Overworld line is on |
+| `/bearings config` | Open the settings screen |
+| `/bearings toggle` | Show/hide the HUD |
+| `/bearings mark <name>` | Save your current spot |
+| `/bearings goto <name>` | Point the HUD at a saved spot (`death` = last death point) |
+| `/bearings stop` | Stop pointing |
+| `/bearings list` | List saved spots with clickable [go] / [delete] |
+| `/bearings delete <name>` | Delete a saved spot |
+| `/bearings share` | Copy your location to the clipboard |
 | `/bearings portal on` / `off` | Show/hide the Nether ↔ Overworld line |
 
 The first time you join a world, a one-line chat tip explains the toggle key and `/bearings help`.
 
-## Config
-Settings are stored in `config/bearings-hud.json` in your game folder:
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `visible` | `true` | HUD shown or hidden (same as the toggle key) |
-| `showPortalCoords` | `true` | Show the Nether ↔ Overworld line |
-| `welcomeShown` | `false` | Set to `true` after the first-join tip; set back to `false` to see it again |
-
-The HUD sits in the top-left corner and hides itself while the F3 debug screen or F1 (hidden GUI) is active.
-It's client-side only, so it works in singleplayer and on any server.
-
-Text is rebuilt at most once per game tick and only when something changes, so it has no noticeable FPS impact.
+## Files
+- `config/bearings-hud.json`: settings (also editable in the settings screen)
+- `config/bearings-hud/waypoints/<world>.json`: saved spots, one file per singleplayer world (`sp_…`) or server (`mp_…`)
 
 ## Requirements
 - Minecraft 26.4
 - Fabric Loader 0.20.1+
 - Fabric API
+- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) for the settings button on the Mods screen
+
+## Project structure
+```
+src/main/java/dev/marso16/bearings/
+├── BearingsHud.java          entrypoint: registers keys, commands, events; per-tick work
+├── command/
+│   └── BearingsCommand       the /bearings chat command
+├── config/
+│   ├── BearingsConfig        settings file (config/bearings-hud.json)
+│   ├── BearingsConfigScreen  settings screen
+│   └── ModMenuIntegration    gear button in Mod Menu (optional)
+├── hud/
+│   ├── HudInfo               builds the HUD lines once per tick
+│   ├── HudRenderer           draws them (corner, size, colors)
+│   └── OreHints              which ores are common at your Y level
+├── navigation/
+│   ├── Navigator             saved spots for the current world, death point, arrival
+│   ├── Waypoints             saved spots storage (one JSON file per world/server)
+│   └── ShareLocation         copy your location to share it
+└── util/
+    ├── Dimensions            dimension ids and names
+    └── Text                  shared chat/text formatting
+```
 
 ## Building
 Requires JDK 25.
@@ -50,6 +108,9 @@ Requires JDK 25.
 ```
 
 The mod jar is written to `build/libs/bearings-hud-<version>.jar` (ignore the `-sources.jar`).
+
+The icon is generated by `tools/make_icon.py` (pure Python, no dependencies):
+`python3 tools/make_icon.py` rewrites `src/main/resources/assets/bearings-hud/icon.png`.
 
 ## License
 GPL-3.0. See [LICENSE](LICENSE).

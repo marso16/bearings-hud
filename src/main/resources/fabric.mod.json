@@ -3,7 +3,7 @@
 	"id": "bearings-hud",
 	"version": "${version}",
 	"name": "Bearings HUD",
-	"description": "A lightweight navigation HUD: your coordinates, the matching Nether/Overworld coordinates for linking portals, the direction you're facing and your current biome.\n\nPress H to show/hide (rebind in Controls). Type /bearings help in chat for all commands.\nSettings: config/bearings-hud.json",
+	"description": "A lightweight navigation HUD: coordinates, Nether/Overworld coordinates for linking portals, facing and biome, plus context info (elytra speed & altitude, mount speed, mob-spawn warning, ore level, sleep hint) and an arrow to saved spots or your death point.\n\nPress H to show/hide. Type /bearings help in chat for all commands, or /bearings config for settings.",
 	"authors": [
 		"marso16"
 	],
@@ -18,6 +18,9 @@
 	"entrypoints": {
 		"client": [
 			"dev.marso16.bearings.BearingsHud"
+		],
+		"modmenu": [
+			"dev.marso16.bearings.config.ModMenuIntegration"
 		]
 	},
 	"depends": {
@@ -32,5 +35,8 @@
 				"modmenu.github_releases": "https://github.com/marso16/bearings-hud/releases"
 			}
 		}
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }
