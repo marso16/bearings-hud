@@ -58,6 +58,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      # Modrinth upload is skipped until both of these are set in the repo settings:
+      #   Secrets and variables -> Actions -> Secrets:   MODRINTH_TOKEN (a Modrinth personal access token)
+      #   Secrets and variables -> Actions -> Variables: MODRINTH_ID    (the project ID from Modrinth)
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      MODRINTH_ID: ${{ vars.MODRINTH_ID }}
     steps:
       - name: Download the jar from the build job
         uses: actions/download-artifact@v8
@@ -74,3 +79,30 @@ jobs:
           else
             gh release create "$TAG" "$jar" --title "Bearings HUD ${TAG#v}" --generate-notes --verify-tag
           fi
+
+      - name: Prepare Modrinth changelog
+        if: env.MODRINTH_TOKEN != '' && env.MODRINTH_ID != ''
+        run: |
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"   # v1.4.1 -> 1.4.1
+          {
+            gh release view "$TAG" --json body --jq .body
+            echo
+            echo "Full release notes: https://github.com/$GH_REPO/releases/tag/$TAG"
+          } > changelog.md
+
+      - name: Upload to Modrinth
+        if: env.MODRINTH_TOKEN != '' && env.MODRINTH_ID != ''
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ env.MODRINTH_ID }}
+          modrinth-token: ${{ env.MODRINTH_TOKEN }}
+          files: libs/!(*-sources).jar
+          name: Bearings HUD ${{ env.VERSION }}
+          version: ${{ env.VERSION }}
+          version-type: release
+          changelog-file: changelog.md
+          loaders: fabric
+          game-versions: 26.4
+          dependencies: |
+            fabric-api(required)
+            modmenu(optional)
