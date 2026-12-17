@@ -50,7 +50,7 @@ jobs:
           path: build/libs/
 
   release-bearings-hud:
-    needs: build
+    needs: build-bearings-hud
     if: inputs.tag != '' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     permissions:
