@@ -106,7 +106,8 @@ public final class HudInfo {
 			out.add(Component.empty().append(player.getVehicle().getName())
 					.append(": " + speedText(horizontalSpeed)));
 		}
-		if (config.showSpawnWarning && dimension == Level.OVERWORLD && !player.isSpectator()) {
+		// Only while standing on the ground (or riding something that is): mobs can't spawn in mid-air.
+		if (config.showSpawnWarning && dimension == Level.OVERWORLD && !player.isSpectator() && moving.onGround()) {
 			int blockLight = level.getBrightness(LightLayer.BLOCK, pos);
 			// Hostile mobs need block light 0 and dim sky light (night, caves, deep shade).
 			if (blockLight == 0 && level.getMaxLocalRawBrightness(pos) <= 7) {

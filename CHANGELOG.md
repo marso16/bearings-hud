@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2
+- `/bearings help` is now compact enough to fit in the chat window with its title (14 short lines).
+- Fixed: the mob-spawn warning appeared while flying or falling. It now only shows when you're standing on the ground.
+
 ## 1.4.1
 - Fixed: the ore hint flickered on and off with every block while digging straight down. "Underground" is now judged by the surrounding terrain instead of the sky above your own shaft.
 

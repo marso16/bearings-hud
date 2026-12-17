@@ -62,33 +62,31 @@ public final class BearingsCommand {
 
 	// ------------------------------------------------------------------- help
 
+	/**
+	 * The in-game guide. Kept to 14 short lines (each under ~55 characters) so it fits
+	 * in the open chat window, title included, without wrapping at default chat width.
+	 */
 	private int help(CommandContext<FabricClientCommandSource> ctx) {
 		FabricClientCommandSource source = ctx.getSource();
 		source.sendFeedback(Component.literal("── Bearings HUD " + BearingsHud.version() + " ──")
 				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-
-		source.sendFeedback(heading("HUD lines"));
-		source.sendFeedback(entry("XYZ / Facing / Biome", "where you are and which way you look"));
-		source.sendFeedback(entry("Nether / Overworld", "matching spot in the other dimension (÷8 / ×8)"));
-		source.sendFeedback(entry("Context", "elytra speed & altitude, mount speed, mob-spawn warning, ore level, sleep hint: shown only when relevant"));
-		source.sendFeedback(entry("Target", "arrow, distance and ETA to your active bearing"));
+		source.sendFeedback(entry("Shows", "XYZ, Nether ↔ Overworld, facing, biome"));
+		source.sendFeedback(entry("When useful", "elytra, mounts, mobs, ores, sleep"));
 
 		source.sendFeedback(heading("Navigation"));
-		source.sendFeedback(command("/bearings mark home", "save this spot as \"home\""));
+		source.sendFeedback(command("/bearings mark home", "save this spot"));
 		source.sendFeedback(command("/bearings goto home", "point the HUD at it"));
-		source.sendFeedback(command("/bearings list", "saved spots (click to go / delete)"));
+		source.sendFeedback(command("/bearings list", "saved spots (click to go)"));
 		source.sendFeedback(command("/bearings stop", "stop pointing"));
-		source.sendFeedback(Component.literal(" Your death point is saved automatically as \"death\".").withStyle(ChatFormatting.GRAY));
+		source.sendFeedback(Component.literal(" Death points are saved as \"death\"").withStyle(ChatFormatting.GRAY));
 
-		source.sendFeedback(heading("Other"));
+		source.sendFeedback(heading("More"));
 		source.sendFeedback(Component.literal(" [")
 				.append(Component.keybind("key.bearings-hud.toggle").withStyle(ChatFormatting.AQUA))
-				.append("] show/hide the HUD (rebind in Options → Controls → Key Binds)")
+				.append("] show/hide the HUD")
 				.withStyle(ChatFormatting.GRAY));
-		source.sendFeedback(command("/bearings config", "settings: corner, size, colors, lines"));
-		source.sendFeedback(command("/bearings share", "copy your location to share it"));
-		source.sendFeedback(command("/bearings portal off", "hide the Nether/Overworld line"));
-
+		source.sendFeedback(command("/bearings config", "settings"));
+		source.sendFeedback(command("/bearings share", "copy your location"));
 		source.sendFeedback(Component.literal(" Full guide: ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal("GitHub README").withStyle(style -> style
 						.withColor(ChatFormatting.AQUA)
