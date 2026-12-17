@@ -22,6 +22,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -31,6 +32,12 @@ import net.minecraft.world.phys.Vec3;
 public final class HudInfo {
 	/** How far down to look for the ground while flying. */
 	private static final int MAX_GROUND_SCAN = 256;
+	/** How far away the terrain is sampled to decide whether you're underground. */
+	private static final int SURFACE_SAMPLE_DISTANCE = 8;
+	/** Count as underground once this many blocks below the surrounding surface... */
+	private static final int UNDERGROUND_ENTER_DEPTH = 3;
+	/** ...and stop once back within this many blocks of it (prevents flicker at the boundary). */
+	private static final int UNDERGROUND_EXIT_DEPTH = 1;
 	/** Moves bigger than this in one tick are teleports, not speed. */
 	private static final double TELEPORT_DISTANCE = 20;
 
@@ -42,6 +49,9 @@ public final class HudInfo {
 	private double horizontalSpeed;
 	private double verticalSpeed;
 	private double totalSpeed;
+
+	/** Whether you were underground last tick (for hysteresis). */
+	private boolean underground;
 
 	public HudInfo(BearingsConfig config) {
 		this.config = config;
@@ -103,7 +113,7 @@ public final class HudInfo {
 				out.add(Component.literal("⚠ Mobs can spawn here (light 0)").withStyle(ChatFormatting.YELLOW));
 			}
 		}
-		if (config.showOreHint && !level.canSeeSky(pos)) {
+		if (config.showOreHint && isUnderground(level, pos)) {
 			Component ores = OreHints.line(dimension, pos.getY());
 			if (ores != null) out.add(ores);
 		}
@@ -139,6 +149,27 @@ public final class HudInfo {
 
 	private static String speedText(double blocksPerSecond) {
 		return String.format(Locale.ROOT, "%.1f b/s", blocksPerSecond);
+	}
+
+	// ------------------------------------------------------------ underground
+
+	/**
+	 * Whether you're underground, judged by the terrain around you rather than the column
+	 * you're standing in, so digging your own shaft (open to the sky) doesn't matter.
+	 * Samples the surface height a few blocks away in four directions and compares your
+	 * Y level to the lowest of them, with a small dead zone so the result doesn't flicker.
+	 */
+	private boolean isUnderground(ClientLevel level, BlockPos pos) {
+		int surface = Integer.MAX_VALUE;
+		int d = SURFACE_SAMPLE_DISTANCE;
+		int[][] offsets = {{d, 0}, {-d, 0}, {0, d}, {0, -d}};
+		for (int[] o : offsets) {
+			int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX() + o[0], pos.getZ() + o[1]);
+			surface = Math.min(surface, h);
+		}
+		int depth = surface - pos.getY();
+		underground = underground ? depth > UNDERGROUND_EXIT_DEPTH : depth >= UNDERGROUND_ENTER_DEPTH;
+		return underground;
 	}
 
 	// ----------------------------------------------------------------- elytra
